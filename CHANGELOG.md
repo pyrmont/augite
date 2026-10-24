@@ -5,6 +5,9 @@ since the most recent release are under Unreleased.
 
 ## Unreleased
 
+- Space the rows of the index on narrow screens as far from the rules between
+  them as the header and footer rules are from the content.
+
 ## 0.1.1 (2026-10-24)
 
 - Add this changelog. The notes of each GitHub release are its section of
