@@ -1,5 +1,5 @@
 (import ../deps/gum/test :prefix "")
-(import ./support/fixture)
+(import ../res/helpers/util :as h)
 
 (import ../lib/assets)
 (import ../lib/fs)
@@ -8,8 +8,8 @@
 (def- dir "tmp/site/fixture")
 (def- out "tmp/site/out")
 
-(fixture/rmrf "tmp/site")
-(def- hashes (fixture/make-repo dir))
+(h/rmrf "tmp/site")
+(def- hashes (h/make-repo dir))
 
 (defn- page [path]
   (string (slurp (string out "/" path))))
@@ -24,7 +24,7 @@
   (site/write-repo dir :output out |opts))
 
 (defn- fresh-build [& opts]
-  (fixture/rmrf out)
+  (h/rmrf out)
   (build |opts))
 
 ; Pages
@@ -49,7 +49,7 @@
   ; stagit's hooks link style.css to a shared stylesheet and index.html to
   ; log.html. Neither link target is written to.
   (fresh-build)
-  (fixture/rmrf "tmp/site/shared.css")
+  (h/rmrf "tmp/site/shared.css")
   (spit "tmp/site/shared.css" "shared")
   (os/rm (string out "/style.css"))
   (os/rm (string out "/index.html"))
@@ -157,7 +157,7 @@
 
 (deftest file-pages-highlighted
   (def grammars "tmp/site/grammars")
-  (fixture/mkdirp grammars)
+  (h/mkdirp grammars)
   (spit (string grammars "/text.tmLanguage.json")
         (string "{\"scopeName\": \"text.test\", \"fileTypes\": [\"txt\"],"
                 " \"patterns\": [{\"match\": \"\\\\bhello\\\\b\", \"name\": \"keyword.test\"}]}"))
@@ -174,8 +174,8 @@
   (def grammars "tmp/site/cache-grammars")
   (def cache "tmp/site/cache")
   (def grammar "tmp/site/cache-grammars/text.tmLanguage.json")
-  (fixture/rmrf cache)
-  (fixture/mkdirp grammars)
+  (h/rmrf cache)
+  (h/mkdirp grammars)
   (spit grammar (string "{\"scopeName\": \"text.test\", \"fileTypes\": [\"txt\"],"
                         " \"patterns\": [{\"match\": \"\\\\bhello\\\\b\", \"name\": \"keyword.test\"}]}"))
   (defn entries [] (sort (filter #(not= "notes" $) (os/dir cache))))
@@ -249,8 +249,8 @@
 (deftest empty-repo
   (def empty-dir "tmp/site/empty")
   (def empty-out "tmp/site/empty-out")
-  (fixture/mkdirp empty-dir)
-  (fixture/git empty-dir "2024-01-01T00:00:00Z" "init" "-q")
+  (h/mkdirp empty-dir)
+  (h/git empty-dir "2024-01-01T00:00:00Z" "init" "-q")
   (site/write-repo empty-dir :output empty-out)
   (is (os/stat (string empty-out "/log.html")))
   (is (os/stat (string empty-out "/files.html")))
@@ -266,8 +266,8 @@
 (deftest index-page
   (def empty-dir "tmp/site/index/empty")
   (def index-out "tmp/site/index/out")
-  (fixture/mkdirp empty-dir)
-  (fixture/git empty-dir "2024-01-01T00:00:00Z" "init" "-q")
+  (h/mkdirp empty-dir)
+  (h/git empty-dir "2024-01-01T00:00:00Z" "init" "-q")
   (site/write-index [dir empty-dir] :output index-out)
   (def index (string (slurp (string index-out "/index.html"))))
   (is (has? index "<title>Repositories</title>"))
@@ -281,5 +281,5 @@
   (is (not ok?))
   (is (== "not a directory: tmp/site/missing" err)))
 
-(defer (fixture/rmrf "tmp/site")
+(defer (h/rmrf "tmp/site")
   (run-tests!))

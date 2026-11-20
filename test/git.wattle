@@ -1,5 +1,5 @@
 (import ../deps/gum/test :prefix "")
-(import ./support/fixture)
+(import ../res/helpers/util :as h)
 
 (import ../lib/git)
 
@@ -7,13 +7,13 @@
 (def- bare "tmp/git/fixture.git")
 (def- empty-dir "tmp/git/empty")
 
-(fixture/rmrf "tmp/git")
-(def- hashes (fixture/make-repo dir))
-(fixture/git "tmp/git" "2024-01-01T00:00:00Z" "clone" "-q" "--bare" "fixture" "fixture.git")
+(h/rmrf "tmp/git")
+(def- hashes (h/make-repo dir))
+(h/git "tmp/git" "2024-01-01T00:00:00Z" "clone" "-q" "--bare" "fixture" "fixture.git")
 (spit (string bare "/description") "The bare fixture\n")
-(fixture/git "tmp/git" "2024-01-01T00:00:00Z" "clone" "-q" "--bare" "fixture" "setup.git")
-(fixture/mkdirp empty-dir)
-(fixture/git empty-dir "2024-01-01T00:00:00Z" "init" "-q")
+(h/git "tmp/git" "2024-01-01T00:00:00Z" "clone" "-q" "--bare" "fixture" "setup.git")
+(h/mkdirp empty-dir)
+(h/git empty-dir "2024-01-01T00:00:00Z" "init" "-q")
 
 (defn- select-keys [m ks]
   (from-pairs (keep #(when (has-key? m $) [$ (m $)]) ks)))
@@ -182,11 +182,11 @@
 (deftest objects-large
   (def content (string/repeat "0123456789abcdef" 20000))
   (spit (string dir "/large.txt") content)
-  (def hash (fixture/git dir "2024-01-01T00:00:00Z" "hash-object" "-w" "large.txt"))
+  (def hash (h/git dir "2024-01-01T00:00:00Z" "hash-object" "-w" "large.txt"))
   (def objects (git/open-objects dir))
   (defer (git/close-objects objects)
     (is (== content ((git/read-object objects hash) :content)))
     (is (== "feature\n" ((git/read-object objects "HEAD:feature.txt") :content)))))
 
-(defer (fixture/rmrf "tmp/git")
+(defer (h/rmrf "tmp/git")
   (run-tests!))

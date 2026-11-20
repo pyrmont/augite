@@ -1,5 +1,5 @@
 (import ../deps/gum/test :prefix "")
-(import ./support/fixture)
+(import ../res/helpers/util :as h)
 
 ; Helpers
 
@@ -63,9 +63,9 @@
 
 (deftest cli-setup
   (def repo "tmp/cli/setup.git")
-  (fixture/rmrf "tmp/cli")
-  (fixture/mkdirp repo)
-  (fixture/git repo "2024-01-01T00:00:00Z" "init" "-q" "--bare")
+  (h/rmrf "tmp/cli")
+  (h/mkdirp repo)
+  (h/git repo "2024-01-01T00:00:00Z" "init" "-q" "--bare")
   (def [exit-code test-out test-err]
     (shell-capture ["setup" "-d" "A repository" "-o" "Ada" "-u" "https://example.org/x.git" repo]))
   (is (== 0 exit-code))
