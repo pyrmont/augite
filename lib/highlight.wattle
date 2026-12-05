@@ -117,7 +117,7 @@
 ; cached file is "h" and the markup of each line, one to a line, or "p" for a
 ; file that was not highlighted.
 
-(def- entry-name (peg/compile ['* ['some ['range "09" "af"]] "-" ['some ['range "09" "af"]] -1]))
+(def- entry-name (peg/compile ['seq ['some ['range "09" "af"]] "-" ['some ['range "09" "af"]] -1]))
 
 (defn- hex [bytes]
   (def out !"")
