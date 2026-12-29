@@ -259,20 +259,13 @@ tests Augite on Linux and macOS, including CLI and page-generation checks.
 ## Documentation
 
 The man pages are written in [Predoc][]. Edit the `.predoc` sources in
-`man/man1/` and regenerate the corresponding pages with:
+`man/man1/`, regenerate the corresponding pages with `predoc` and commit both.
+For example:
 
 [Predoc]: https://github.com/pyrmont/predoc
 
 ```sh
-wattle res/tools/manpage.wattle
-```
-
-The script requires `predoc` on your path and skips pages whose generated
-files are up to date. Use `-f` to regenerate all pages, or pass source names
-to select pages:
-
-```sh
-wattle res/tools/manpage.wattle -f augite-repo.1.predoc
+predoc man/man1/augite-repo.1.predoc -o man/man1/augite-repo.1
 ```
 
 To install the pages manually, copy `man/man1/*.1` to your man page
@@ -280,8 +273,8 @@ directory, such as `/usr/local/share/man/man1/`.
 
 ## Releasing
 
-Update the version in `info.edn` and the Predoc sources, regenerate the
-manuals, and run the tests. For example, for version `0.1.0`:
+Edit the Unreleased section of `CHANGELOG.md` until it describes the release.
+Then set the version and run the tests. For example, for version `0.1.0`:
 
 ```sh
 wattle res/tools/version.wattle 0.1.0
@@ -289,12 +282,12 @@ wattle build lib
 wattle test
 ```
 
-The version script requires `predoc` on your path. Like the manual-generation
-script, it locates the project from its own path and can run from any directory.
-
-In `CHANGELOG.md`, rename the Unreleased heading to the version and the date,
-such as `## 0.1.0 (2026-10-24)`. The release's notes are taken from that
-section.
+The version script updates `info.edn` and the Predoc sources, regenerates the
+man pages, and replaces the Unreleased heading of `CHANGELOG.md` with the
+version and the date, such as `## 0.1.0 (2026-10-24)`. The release's notes are
+taken from that section. The script stops before writing anything if
+`CHANGELOG.md` has no Unreleased section. It requires `predoc` on your path and
+can run from any directory.
 
 Review and commit the updated `info.edn`, `.predoc` sources, generated manuals
 and changelog along with any other release changes. Tag that commit and push the
@@ -314,9 +307,9 @@ the release.
 
 [release-workflow]: https://github.com/pyrmont/augite/actions/workflows/release.yml
 
-After tagging the release, run `wattle res/tools/version.wattle DEVEL`, add
-an empty Unreleased section to the top of `CHANGELOG.md` and commit the
-resulting changes to return to development.
+After tagging the release, run `wattle res/tools/version.wattle DEVEL` and
+commit the resulting changes to return to development. This also adds an empty
+Unreleased section to `CHANGELOG.md`.
 
 ## Bugs
 
